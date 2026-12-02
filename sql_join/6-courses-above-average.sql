@@ -3,7 +3,12 @@ FROM courses
 INNER JOIN enrollments ON courses.id = enrollments.course_id
 GROUP BY courses.id, courses.title
 HAVING COUNT(enrollments.student_id) > (
-    SELECT CAST(COUNT(*) AS REAL) / (SELECT COUNT(*) FROM courses)
-    FROM enrollments
+    SELECT AVG(enrollment_count)
+    FROM (
+        SELECT COUNT(*) AS enrollment_count
+        FROM enrollments
+        INNER JOIN courses ON courses.id = enrollments.course_id
+        GROUP BY enrollments.course_id
+    )
 )
 ORDER BY course_title ASC;
